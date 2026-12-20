@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <base href="../">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>World gallery · Make Kitty Dizzy!</title>
+    <link rel="icon" href="assets/star.svg" type="image/svg+xml">
+    <style>
+        @font-face {font-family:Fredoka; src:url(assets/fredoka.woff2)}
+        @font-face {font-family:Nunito; font-weight:200 1000; src:url(assets/nunito.woff2)}
+        :root {color-scheme:dark; background:#071338; color:#fff3cf; --gold:#ffca3d}
+        * {box-sizing:border-box}
+        body {margin:0 auto; height:100vh; height:100dvh; max-width:1920px; display:grid;
+              grid-template-rows:auto minmax(0,1fr) auto; font:800 16px Nunito,sans-serif}
+        header,footer {display:flex; gap:10px; align-items:center; padding:clamp(8px,2vmin,20px)}
+        h1 {margin:0 auto 0 0; display:flex; align-items:center; gap:.4em; font:1.55rem Fredoka,sans-serif}
+        h1 img {width:1.35em}
+        button,select {cursor:pointer; padding:0 16px; height:44px; border:1px solid #5474b1; border-radius:24px;
+                       font:inherit; background:#142e6b; color:inherit; min-width:0}
+        option {background:#102153}
+        button:hover,select:hover {border-color:var(--gold)}
+        button:focus-visible,select:focus-visible,input:focus-visible {outline:3px solid white; outline-offset:2px}
+        button[aria-pressed=true],#play {background:var(--gold); color:#101f4b; border-color:#ffe497}
+        #play {min-width:92px}
+        #compare {min-width:145px}
+        .round {width:44px; padding:0; font-size:24px; flex-shrink:0}
+        main {position:relative; background:#050e2b; overflow:hidden}
+        main>* {position:absolute; inset:0; width:100%; height:100%; object-fit:contain}
+        input {flex:1; min-width:60px; cursor:ew-resize; accent-color:var(--gold)}
+        output {text-align:right; font-variant-numeric:tabular-nums; min-width:62px}
+        @media(max-width:740px) {
+            h1 {display:none}
+            select {flex:1}
+            header,footer {gap:6px; padding:8px}
+            button,select {padding:0 9px; font-size:14px}
+            footer {display:grid; grid-template-columns:auto 1fr auto}
+            input {grid-row:1; grid-column:1/3; width:100%}
+            #play,#compare {min-width:0}
+            output {grid-column:3; grid-row:1}
+            #compare {grid-column:2/4; grid-row:2}
+            #play {grid-column:1; grid-row:2; min-width:80px}
+        }
+        @media(max-height:480px) {
+            h1,output {display:none}
+            header,footer {gap:8px; padding:4px 10px; display:flex}
+            select {flex:1}
+            button,select,.round {height:36px}
+        }
+    </style>
+    <script defer src="src/roots.js"></script>
+    <script defer src="src/horizon.js"></script>
+    <script defer src="src/breeze.js"></script>
+    <script defer src="src/worlds.js"></script>
+</head>
+<body>
+    <header>
+        <h1><img alt="" src="assets/star.svg">World gallery</h1>
+        <button class="round" id="prev" aria-label="Previous scene" title="Previous scene (left arrow)">‹</button>
+        <select id="scenes" aria-label="Choose a scene"></select>
+        <button class="round" id="next" aria-label="Next scene" title="Next scene (right arrow)">›</button>
+    </header>
+    <main>
+        <canvas id="view" aria-label="Animated painting"></canvas>
+        <img id="source" alt="Original painting" hidden>
+    </main>
+    <footer>
+        <button id="play" title="Play or pause (Space)">Pause</button>
+        <input id="time" aria-label="Animation time in seconds" type="range" min="0" max="30" step=".01" value="0">
+        <output for="time">0.0s</output>
+        <button id="compare" aria-pressed="false" title="Toggle original painting (O)">Show original</button>
+    </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const el = id => document.getElementById(id);
+            const scene = DizzyWorlds.create(el('view'));
+            const list = el('scenes'), source = el('source'), compare = el('compare');
+            const slider = el('time'), play = el('play');
+            let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let time = 0, last, frame;
+            const locations = [...DizzyWorlds.scenes,['cover','Title · Landscape'],['portrait','Title · Portrait']];
+            locations.forEach(([id,name],i) => {
+                const label = i < 20 ? (5*i+1) + '–' + (5*i+5) + ' · ' + name : name;
+                list.add(new Option(label,id));
+            });
+            function paint() {
+                scene.paint(time);
+                slider.value = time;
+                document.querySelector('output').textContent = time.toFixed(2) + 's';
+            }
+            function tick(now) {
+                time += Math.min(.1,(now - last) / 1000);
+                last = now;
+                if (time >= 30) { time = 30; setPlaying(false); }
+                else frame = requestAnimationFrame(tick);
+                paint();
+            }
+            function setPlaying(value) {
+                cancelAnimationFrame(frame);
+                running = value;
+                play.textContent = running && source.hidden ? 'Pause' : 'Play';
+                if (running && source.hidden) {
+                    if (time >= 30) time = 0;
+                    last = performance.now();
+                    frame = requestAnimationFrame(tick);
+                }
+            }
+            function original(show) {
+                source.hidden = !show;
+                compare.setAttribute('aria-pressed',show);
+                compare.textContent = show ? 'Show animation' : 'Show original';
+                setPlaying(running);
+            }
+            function choose() {
+                time = 0;
+                source.src = DizzyWorlds.art[list.value];
+                scene.select(list.value);
+                original(false);
+                paint();
+            }
+            function jump(step) {
+                list.selectedIndex = (list.selectedIndex + step + list.length) % list.length;
+                choose();
+            }
+            el('prev').onclick = () => jump(-1);
+            el('next').onclick = () => jump(1);
+            list.onchange = choose;
+            compare.onclick = () => original(source.hidden);
+            play.onclick = () => {
+                const paused = !source.hidden || !running;
+                original(false);
+                setPlaying(paused);
+            };
+            slider.oninput = () => {
+                setPlaying(false);
+                if (!source.hidden) original(false);
+                time = slider.valueAsNumber;
+                // Frame throttling applies to continuous playback. Force a
+                // redraw for fine adjustments smaller than one frame.
+                scene.paint(0);
+                paint();
+            };
+            document.addEventListener('keydown', e => {
+                if (e.altKey || e.ctrlKey || e.metaKey || e.target === list) return;
+                if (e.code === 'KeyO') compare.click();
+                else if (e.code === 'Space' && e.target.tagName !== 'BUTTON') play.click();
+                else if (e.target !== slider && ['ArrowLeft','ArrowRight'].includes(e.code)) jump(e.code === 'ArrowLeft' ? -1 : 1);
+                else return;
+                e.preventDefault();
+            });
+            choose();
+        });
+    </script>
+</body>
+</html>

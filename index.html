@@ -1,44 +1,99 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#1a0f2e">
-    <title>Make the Cat Dizzy!</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#091d60">
+    <meta name="description" content="Chase 23 mischievous cats through 100 levels of starlight. Meet a boss every five levels.">
+    <title>Make Kitty Dizzy!</title>
+    <link rel="icon" href="assets/star.svg" type="image/svg+xml">
+    <link rel="preload" href="assets/cast.webp" as="image">
     <link rel="stylesheet" href="style.css">
+    <script defer src="src/stride.js"></script>
+    <script defer src="src/art.js"></script>
+    <script defer src="src/simulation.js"></script>
+    <script defer src="src/horizon.js"></script>
+    <script defer src="src/roots.js"></script>
+    <script defer src="src/breeze.js"></script>
+    <script defer src="src/worlds.js"></script>
+    <script defer src="src/attacks.js"></script>
+    <script defer src="src/trails.js"></script>
+    <script defer src="src/renderer.js"></script>
+    <script defer src="src/menu-ink.js"></script>
+    <script defer src="src/progress.js"></script>
+    <script defer src="src/sound.js"></script>
+    <script defer src="src/lesson.js"></script>
+    <script defer src="src/town-art.js"></script>
+    <script defer src="src/chest.js"></script>
+    <script defer src="src/treasure.js"></script>
+    <script defer src="src/cover-cat.js"></script>
+    <script defer src="src/mascot.js"></script>
+    <script defer src="src/panels.js"></script>
+    <script defer src="game.js"></script>
 </head>
 <body>
-    <div id="game-container">
-        <div id="hud">
-            <div id="title">Make the Cat Dizzy!</div>
-            <div id="meter-wrapper">
-                <div id="meter-label">Capture</div>
-                <div id="meter-bar"><div id="meter-fill"></div></div>
+    <main id="home">
+        <div class="cover" aria-hidden="true"><canvas id="home-breeze"></canvas></div>
+        <div class="title-area">
+            <h1><img src="assets/logo.webp" alt="Make Kitty Dizzy!" draggable="false" fetchpriority="high"></h1>
+            <div class="actions">
+                <button id="start-btn" class="primary" data-action="play" disabled>
+                    <span data-icon="play"></span><span id="start-label">Play</span>
+                </button>
+                <button class="daily-btn" data-action="daily" disabled>
+                    <span data-icon="calendar"></span>Daily Challenge
+                </button>
+            </div>
+        </div>
+        <nav aria-label="Game menu" class="toolbar">
+            <div class="library">
+                <button data-action="levels" aria-label="Levels" title="Levels" disabled><span data-icon="map"></span><span>Levels</span></button>
+                <button data-action="dex" aria-label="Catdex" title="Catdex"><span data-icon="book"></span><span>Catdex</span></button>
+                <button data-action="trails" aria-label="Trails" title="Trails"><span data-icon="trail"></span><span>Trails</span><i id="chest-badge" hidden></i></button>
+                <button data-action="medals" aria-label="Medals" title="Medals"><span data-icon="medal"></span><span>Medals</span></button>
+            </div>
+            <div class="tools">
+                <button class="round" data-action="help" aria-label="How to play" title="How to play"><span data-icon="help"></span></button>
+                <button class="round" data-action="mute" aria-label="Mute" title="Mute"><span data-icon="sound"></span></button>
+                <button class="round" data-action="settings" aria-label="Settings" title="Settings"><span data-icon="settings"></span></button>
+            </div>
+        </nav>
+        <button id="mascot" data-action="pet" aria-label="Pet Shadow Cat"></button>
+        <canvas id="menu-ink" aria-hidden="true"></canvas>
+        <p id="load-note" role="alert"></p>
+        <noscript>Turn on JavaScript to play.</noscript>
+    </main>
+    <section id="field" aria-label="Playfield" hidden>
+        <canvas id="landscape" aria-hidden="true"></canvas>
+        <canvas id="game" tabindex="0" aria-label="Keep drawing loops without lifting until you catch the cat. Use the arrow keys to select a cat and hold Space until caught. Press Escape to pause."></canvas>
+        <div id="hud" class="toolbar">
+            <div class="level-name">
+                <span id="level"></span>
+                <span id="place"></span>
             </div>
             <div id="stats">
-                <span id="loop-count">Score: 0</span>
-                <span id="level">Level: 1</span>
-                <span id="time">Cats: 0/0</span>
+                <div id="caught" role="img" aria-label="Cats caught"></div>
+                <div id="timer">
+                    <span id="time" role="timer" aria-label="Time played">0:00</span>
+                    <span class="time-target"><span data-icon="star"></span><span class="sr-only">Time star goal </span><span id="time-goal"></span></span>
+                </div>
+                <span id="boosts" hidden></span>
             </div>
+            <button id="pause-btn" data-action="pause" class="round" aria-label="Pause" title="Pause (P or Esc)"><span data-icon="pause"></span></button>
         </div>
-        <button id="pause-btn" aria-label="Pause" title="Pause (P / Esc)">⏸</button>
-        <canvas id="game"></canvas>
-        <div id="overlay" class="show">
-            <div id="overlay-card"></div>
-        </div>
-    </div>
-    <script src="game.js"></script>
-    <script src="src/achievements.js"></script>
-    <script src="src/weather.js"></script>
-    <script src="src/music.js"></script>
-    <script src="src/cinematic.js"></script>
-    <script src="src/catdex.js"></script>
-    <script src="src/hotzones.js"></script>
-    <script src="src/easter-eggs.js"></script>
-    <script src="src/yarn.js"></script>
-    <script src="src/tutorial.js"></script>
-    <script src="src/settings.js"></script>
-    <script src="src/daily.js"></script>
-    <script src="src/achievement-viewer.js"></script>
+        <div id="combo" hidden><span></span><i></i></div>
+        <button id="hold-assist" aria-label="Hold to loop" class="round" disabled hidden><span data-icon="loop"></span></button>
+    </section>
+    <div class="sr-only" id="announcer" aria-live="polite"></div>
+    <dialog id="panel" aria-labelledby="panel-title"></dialog>
+    <dialog id="lesson" aria-label="Learn to play">
+        <canvas class="grass" aria-hidden="true"></canvas>
+        <canvas id="show-me" aria-hidden="true"></canvas>
+        <div class="lesson-cue" aria-hidden="true"></div>
+        <span class="sr-only" aria-live="polite"></span>
+        <button class="practice-hold round" aria-label="Hold to loop" hidden></button>
+        <nav aria-label="Replay a step"></nav>
+        <button class="leave primary">Play</button>
+    </dialog>
 </body>
 </html>
