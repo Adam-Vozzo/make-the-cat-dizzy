@@ -1,0 +1,17 @@
+{
+  "name": "make-the-cat-dizzy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Draw loops of starlight around a cast of cats in this standalone arcade game.",
+  "scripts": {
+    "test": "node --test tests/simulation.test.cjs tests/mobile.test.cjs tests/stride.test.cjs tests/progress.test.cjs tests/browser.test.cjs",
+    "test:unit": "node --test tests/simulation.test.cjs tests/mobile.test.cjs tests/stride.test.cjs tests/progress.test.cjs",
+    "test:browser": "node --test tests/browser.test.cjs",
+    "test:art": "node scripts/check-scenes.cjs",
+    "build": "node scripts/build.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1",
+    "sharp": "^0.35.6"
+  }
+}

@@ -24,13 +24,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Build and test the published files
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run build
+          GAME_DIR=dist npm test
+          npm run test:art
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: dist
 
       - name: Deploy
         id: deployment
